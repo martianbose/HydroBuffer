@@ -4,10 +4,27 @@ Closed-loop smart irrigation and flood runoff mitigation system combining a root
 
 ## Overview
 
-HydroBuffer balances two competing water-management goals:
-1. **Conserve water during dry or moderate conditions:** Evaluates soil moisture, evapotranspiration (`ET0`), and rainfall rather than relying on a rigid irrigation schedule.
-2. **Mitigate storm runoff ahead of heavy rain:** Uses multi-hour rainfall forecasts to hold irrigation and divert excess water into buffer storage before peak storms arrive.
-3. **Enforce safety bounds & traceability:** Clamps unsafe commands via a deterministic guardrail layer, appends every decision to `logs/decision_audit.jsonl`, and exposes inspection/rotation tools via API and CLI.
+**HydroBuffer** is a weather-aware smart water-management and flood-irrigation project designed to balance water storage, rainfall forecasts, safety guardrails, and operational decision logging in a structured, repeatable workflow.
+
+### Purpose
+- **Protect against shortages and overflow:** Combine water-balance physics with forecast signals to plan buffer capacity, release windows, and irrigation timing before extreme events hit.
+- **Enforce operational guardrails:** Apply explicit safety bounds and override checks before actions are recommended or executed.
+- **Keep decisions auditable:** Record inputs, forecast assumptions, guardrails, and outcomes so operators and reviewers can trace every recommendation.
+
+### Contents & Core Components
+- **Water-balance & physics core:** Models reservoir or buffer levels, inflows, outflows, evapotranspiration, and runoff constraints.
+- **Forecasting & decision engine:** Blends `[rainfall forecasts / ML predictors / rule-based policies]` to evaluate buffer allocations and flood-irrigation actions.
+- **Safety guardrails & audit logging:** Validates capacity limits, reserve thresholds, and decision logs for traceability and compliance.
+- **API & service layer:** Exposes health, simulation, and decision endpoints via `[FastAPI / Uvicorn / Python modules]`. 
+- **Dashboard & configuration:** Provides interactive inspection and scenario tuning through `[Streamlit / config files / test fixtures]`.
+
+### Intended Users
+- Water-resource engineers, agronomists, and operations teams evaluating buffer and irrigation strategies
+- Data and ML engineers benchmarking weather-aware control policies and guardrails
+- Reviewers inspecting system architecture, physics assumptions, and documentation
+
+### Current Status & Limitations
+- Repository maturity, supported weather feeds, and deployment readiness are `[Prototype / Active Development / Benchmark]`; verify exact dependencies, sensor/API contracts, fail-safe defaults, and test coverage in the repository before operational use.
 
 ## Repository Layout
 
@@ -103,3 +120,7 @@ make dashboard
 
 * **Storm Forecasting (`HistGradientBoostingRegressor`):** Captures the onset of moderate and heavy rain windows, while smoothing and under-predicting the sharpest extreme-storm peak (~20–32 mm predicted vs. ~130 mm actual) with a small post-storm tail—typical of tree regressors on sparse, skewed rainfall spikes.
 * **Control Policy Benchmarks:** Across dry spells, moderate rain, and extreme storms, `predictive` and `reactive` policies substantially cut both peak extreme-storm surface runoff (~15–19 mm vs. ~25.8 mm under `fixed`) and total applied irrigation while avoiding crop stress.
+
+## License
+
+Released under the [MIT License](LICENSE). This license applies to the source code and documentation only—not to third-party meteorological feeds, hydrological datasets, or utility telemetry.
